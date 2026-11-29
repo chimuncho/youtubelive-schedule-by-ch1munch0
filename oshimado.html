@@ -511,6 +511,23 @@
       grid-template-rows: minmax(0, 1fr);
     }
 
+    /* レイアウト1b: 1窓+チャット（1窓と右側チャットのみのシンプル画面） */
+    .stage-container.layout-1chat {
+      grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 420px);
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .stage-container.layout-1chat #slot-0 {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .stage-container.layout-1chat #parallel-chat-0 {
+      display: flex;
+      grid-column: 2;
+      grid-row: 1;
+    }
+
     /* レイアウト2: 2窓+並列チャット（通常Chrome＋ブックマークバーでも入力欄が収まる比率） */
     .stage-container.layout-2chat {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -562,6 +579,21 @@
     .slot-card.is-solo {
       border: 2px solid var(--live-red);
       box-shadow: 0 0 14px var(--live-glow), inset 0 0 6px var(--live-glow);
+    }
+
+    /* サイドバーチャットの表示先の枠（青枠）。ソロ（赤枠）と同じ枠なら、赤の外側に青リングを重ねる */
+    .slot-card.is-chat-target {
+      border: 2px solid var(--upcoming-blue);
+      box-shadow: 0 0 12px rgba(62, 166, 255, 0.45), inset 0 0 6px rgba(62, 166, 255, 0.25);
+    }
+
+    .slot-card.is-solo.is-chat-target {
+      border-color: var(--live-red);
+      box-shadow: 0 0 0 2px var(--upcoming-blue), 0 0 14px var(--live-glow), inset 0 0 6px var(--live-glow);
+    }
+
+    .slot-card.is-chat-target .slot-num::after {
+      content: ' 💬';
     }
 
     .slot-bar {
@@ -662,8 +694,23 @@
       color: var(--upcoming-blue);
     }
 
+    .mini-btn.reload-btn {
+      color: #e4e4e7;
+    }
+
+    .mini-btn.reload-btn:hover:not(:disabled) {
+      border-color: rgba(62, 166, 255, 0.55);
+      color: var(--upcoming-blue);
+    }
+
+    .mini-btn.reload-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
     .slot-card.is-empty .shot-btn,
-    .slot-card.is-empty .like-btn {
+    .slot-card.is-empty .like-btn,
+    .slot-card.is-empty .reload-btn {
       display: none;
     }
 
@@ -808,7 +855,8 @@
     }
 
     .chat-sidebar.is-collapsed,
-    .stage-container.layout-2chat + .chat-sidebar {
+    .stage-container.layout-2chat + .chat-sidebar,
+    .stage-container.layout-1chat + .chat-sidebar {
       display: none;
     }
 
@@ -953,11 +1001,12 @@
 
         <div class="header-center">
           <div class="layout-switcher" role="group" aria-label="画面レイアウト切替">
-            <button class="layout-btn" type="button" data-layout="1x2">1×2</button>
-            <button class="layout-btn active" type="button" data-layout="2chat">2窓+チャット</button>
-            <button class="layout-btn" type="button" data-layout="2x2">2×2</button>
-            <button class="layout-btn" type="button" data-layout="1plus3">1メイン+3</button>
-            <button class="layout-btn" type="button" data-layout="3x2">3×2</button>
+            <button class="layout-btn" type="button" data-layout="1chat">1窓+💬</button>
+            <button class="layout-btn active" type="button" data-layout="2chat">2窓+💬</button>
+            <button class="layout-btn" type="button" data-layout="1plus3">メイン+3</button>
+            <button class="layout-btn" type="button" data-layout="1x2">2窓</button>
+            <button class="layout-btn" type="button" data-layout="2x2">4窓</button>
+            <button class="layout-btn" type="button" data-layout="3x2">6窓</button>
           </div>
         </div>
 
@@ -1014,6 +1063,7 @@
             <div class="slot-controls">
               <button class="mini-btn shot-btn" type="button" data-action="screenshot" data-slot="0" title="この配信枠を元の解像度でスクショ保存">📷</button>
               <button class="mini-btn like-btn" type="button" data-action="open-watch" data-slot="0" title="YouTube本家ページを開いて高評価・チャンネル登録する">👍</button>
+              <button class="mini-btn reload-btn" type="button" data-action="reload" data-slot="0" title="この枠だけ再読み込み（配信が止まったとき用）">🔄</button>
               <button class="mini-btn solo-btn" type="button" data-action="solo" data-slot="0" title="この枠のみ音声ON (キー: 1)">🔊 ソロ</button>
               <button class="mini-btn mute-btn" type="button" data-action="mute" data-slot="0" title="ミュート切替">🔇</button>
               <input class="vol-slider" type="range" min="0" max="100" value="80" data-slot="0" aria-label="#1 音量">
@@ -1039,6 +1089,7 @@
             <div class="slot-controls">
               <button class="mini-btn shot-btn" type="button" data-action="screenshot" data-slot="1" title="この配信枠を元の解像度でスクショ保存">📷</button>
               <button class="mini-btn like-btn" type="button" data-action="open-watch" data-slot="1" title="YouTube本家ページを開いて高評価・チャンネル登録する">👍</button>
+              <button class="mini-btn reload-btn" type="button" data-action="reload" data-slot="1" title="この枠だけ再読み込み（配信が止まったとき用）">🔄</button>
               <button class="mini-btn solo-btn" type="button" data-action="solo" data-slot="1" title="この枠のみ音声ON (キー: 2)">🔊 ソロ</button>
               <button class="mini-btn mute-btn" type="button" data-action="mute" data-slot="1" title="ミュート切替">🔇</button>
               <input class="vol-slider" type="range" min="0" max="100" value="80" data-slot="1" aria-label="#2 音量">
@@ -1064,6 +1115,7 @@
             <div class="slot-controls">
               <button class="mini-btn shot-btn" type="button" data-action="screenshot" data-slot="2" title="この配信枠を元の解像度でスクショ保存">📷</button>
               <button class="mini-btn like-btn" type="button" data-action="open-watch" data-slot="2" title="YouTube本家ページを開いて高評価・チャンネル登録する">👍</button>
+              <button class="mini-btn reload-btn" type="button" data-action="reload" data-slot="2" title="この枠だけ再読み込み（配信が止まったとき用）">🔄</button>
               <button class="mini-btn solo-btn" type="button" data-action="solo" data-slot="2" title="この枠のみ音声ON (キー: 3)">🔊 ソロ</button>
               <button class="mini-btn mute-btn" type="button" data-action="mute" data-slot="2" title="ミュート切替">🔇</button>
               <input class="vol-slider" type="range" min="0" max="100" value="80" data-slot="2" aria-label="#3 音量">
@@ -1089,6 +1141,7 @@
             <div class="slot-controls">
               <button class="mini-btn shot-btn" type="button" data-action="screenshot" data-slot="3" title="この配信枠を元の解像度でスクショ保存">📷</button>
               <button class="mini-btn like-btn" type="button" data-action="open-watch" data-slot="3" title="YouTube本家ページを開いて高評価・チャンネル登録する">👍</button>
+              <button class="mini-btn reload-btn" type="button" data-action="reload" data-slot="3" title="この枠だけ再読み込み（配信が止まったとき用）">🔄</button>
               <button class="mini-btn solo-btn" type="button" data-action="solo" data-slot="3" title="この枠のみ音声ON (キー: 4)">🔊 ソロ</button>
               <button class="mini-btn mute-btn" type="button" data-action="mute" data-slot="3" title="ミュート切替">🔇</button>
               <input class="vol-slider" type="range" min="0" max="100" value="80" data-slot="3" aria-label="#4 音量">
@@ -1114,6 +1167,7 @@
             <div class="slot-controls">
               <button class="mini-btn shot-btn" type="button" data-action="screenshot" data-slot="4" title="この配信枠を元の解像度でスクショ保存">📷</button>
               <button class="mini-btn like-btn" type="button" data-action="open-watch" data-slot="4" title="YouTube本家ページを開いて高評価・チャンネル登録する">👍</button>
+              <button class="mini-btn reload-btn" type="button" data-action="reload" data-slot="4" title="この枠だけ再読み込み（配信が止まったとき用）">🔄</button>
               <button class="mini-btn solo-btn" type="button" data-action="solo" data-slot="4" title="この枠のみ音声ON (キー: 5)">🔊 ソロ</button>
               <button class="mini-btn mute-btn" type="button" data-action="mute" data-slot="4" title="ミュート切替">🔇</button>
               <input class="vol-slider" type="range" min="0" max="100" value="80" data-slot="4" aria-label="#5 音量">
@@ -1139,6 +1193,7 @@
             <div class="slot-controls">
               <button class="mini-btn shot-btn" type="button" data-action="screenshot" data-slot="5" title="この配信枠を元の解像度でスクショ保存">📷</button>
               <button class="mini-btn like-btn" type="button" data-action="open-watch" data-slot="5" title="YouTube本家ページを開いて高評価・チャンネル登録する">👍</button>
+              <button class="mini-btn reload-btn" type="button" data-action="reload" data-slot="5" title="この枠だけ再読み込み（配信が止まったとき用）">🔄</button>
               <button class="mini-btn solo-btn" type="button" data-action="solo" data-slot="5" title="この枠のみ音声ON (キー: 6)">🔊 ソロ</button>
               <button class="mini-btn mute-btn" type="button" data-action="mute" data-slot="5" title="ミュート切替">🔇</button>
               <input class="vol-slider" type="range" min="0" max="100" value="80" data-slot="5" aria-label="#6 音量">
@@ -1216,6 +1271,9 @@
     const MIN_AUTO_FETCH_GAP_MS = 15000;
     const FETCH_TIMEOUT_MS = 15000;
     const MAX_SLOTS = 6;
+    const SLOT_RELOAD_COOLDOWN_MS = 3000;
+    // 枠ごとの🔄で、プレイヤーと一緒にその枠のライブチャットも作り直すか（チャットの入力途中を残したい場合は false）
+    const RELOAD_CHAT_WITH_PLAYER = true;
     const VIDEO_ID_REGEX = /^[a-zA-Z0-9_-]{11}$/;
 
     const ALLOWED_IMAGE_HOSTS = new Set(
@@ -1235,6 +1293,7 @@
 
     const LAYOUT_CAPACITY = {
       '1x2': 2,
+      '1chat': 1,
       '2chat': 2,
       '2x2': 4,
       '1plus3': 4,
@@ -1252,7 +1311,8 @@
       isMuted: true,
       volume: 80,
       isHiddenByLayout: i >= 2,
-      savedMutedBeforeHide: null
+      savedMutedBeforeHide: null,
+      lastReloadAt: 0
     }));
 
     let currentLayout = '2chat';
@@ -1676,6 +1736,7 @@
         }
         applySlotAudioState(idx);
       });
+      followChatToSolo();
     }
 
     function toggleSlotMute(slotIdx) {
@@ -1689,6 +1750,7 @@
         const cap = LAYOUT_CAPACITY[currentLayout] || 2;
         const unmutedCount = slots.filter((s, i) => i < cap && s.videoId && !s.isMuted).length;
         soloSlotIndex = (unmutedCount === 1) ? slotIdx : null;
+        if (soloSlotIndex === slotIdx) followChatToSolo();
       }
       slots.forEach((_, idx) => applySlotAudioState(idx));
     }
@@ -1781,6 +1843,7 @@
       } else if (activeCountBefore === 0) {
         slot.isMuted = false;
         soloSlotIndex = slotIdx;
+        activeSidebarChatSlot = slotIdx;
       } else if (soloSlotIndex !== slotIdx) {
         slot.isMuted = true;
       }
@@ -2054,7 +2117,19 @@
       return `https://www.youtube.com/live_chat?v=${encodeURIComponent(videoId)}&embed_domain=${encodeURIComponent(domain)}&dark_theme=1`;
     }
 
+    // 並列チャット（窓の隣に固定表示）の数。2chat=2、1chat=1、その他=0（右サイドバーを使用）
+    function getParallelChatCount() {
+      if (currentLayout === '2chat') return 2;
+      if (currentLayout === '1chat') return 1;
+      return 0;
+    }
+
     function refreshChatViews() {
+      refreshChatViewsCore();
+      updateChatSelectionHighlight();
+    }
+
+    function refreshChatViewsCore() {
       const cap = LAYOUT_CAPACITY[currentLayout] || 2;
 
       // 1. 並列チャット（2chatレイアウト用：スロット0と1）
@@ -2066,8 +2141,8 @@
           ? `💬 #${i + 1} ${slot.channelTitle || slot.videoId}`
           : `💬 #${i + 1} チャット`;
 
-        // 2chat以外のレイアウトでは並列チャットiframeを破棄して通信を止める
-        if (currentLayout !== '2chat') {
+        // 並列表示しない窓のチャットiframeは破棄して通信を止める
+        if (i >= getParallelChatCount()) {
           if (parallelChatVideoIds[i] !== null) {
             wrapEl.innerHTML = `<div class="chat-empty-msg">#${i + 1} に配信をセットするとチャットが表示されます</div>`;
             parallelChatVideoIds[i] = null;
@@ -2091,7 +2166,7 @@
       }
 
       // 2. 右サイドバーチャットタブ更新
-      if (currentLayout === '2chat' || !isChatSidebarOpen) {
+      if (getParallelChatCount() > 0 || !isChatSidebarOpen) {
         sidebarChatFrames.forEach(frame => frame.remove());
         sidebarChatFrames.clear();
         return;
@@ -2153,17 +2228,91 @@
       sidebarChatFrames.forEach((f, idx) => {
         f.classList.toggle('is-active', idx === slotIdx);
       });
+      updateChatSelectionHighlight();
     }
 
     function toggleChatSidebar() {
-      if (currentLayout === '2chat') {
-        showToast('「2窓+チャット」レイアウトでは下段に並列表示されます');
+      if (getParallelChatCount() > 0) {
+        showToast(
+          currentLayout === '1chat'
+            ? '「1窓+💬」レイアウトでは右側にチャットが表示されます'
+            : '「2窓+💬」レイアウトでは下段に並列表示されます'
+        );
         return;
       }
       isChatSidebarOpen = !isChatSidebarOpen;
       document.getElementById('chat-sidebar').classList.toggle('is-collapsed', !isChatSidebarOpen);
       document.getElementById('btn-toggle-chat').classList.toggle('btn-primary', isChatSidebarOpen);
       refreshChatViews();
+    }
+
+    /* ===== ソロ枠へのチャット追従（チャット先の誤爆防止） ===== */
+    function followChatToSolo() {
+      if (soloSlotIndex === null) return;
+      const slot = slots[soloSlotIndex];
+      if (!slot || !slot.videoId || !isSlotVisibleInLayout(soloSlotIndex)) return;
+      activeSidebarChatSlot = soloSlotIndex;
+      refreshChatViews();
+    }
+
+    /* ===== サイドバーチャットの表示先を青枠で示す ===== */
+    function updateChatSelectionHighlight() {
+      // 2chat / 1chat は窓の隣にチャットが固定表示されるため、青枠は右サイドバー表示中のみ
+      const sidebarVisible = getParallelChatCount() === 0 && isChatSidebarOpen;
+      slots.forEach((s, idx) => {
+        const cardEl = document.getElementById(`slot-${idx}`);
+        if (!cardEl) return;
+        const on = sidebarVisible
+          && idx === activeSidebarChatSlot
+          && Boolean(s.videoId)
+          && isSlotVisibleInLayout(idx);
+        cardEl.classList.toggle('is-chat-target', on);
+      });
+    }
+
+    /* ===== 枠ごとの再読み込み（他の窓の再生を止めずに、その枠だけ復帰させる） ===== */
+    function reloadSlot(slotIdx) {
+      const slot = slots[slotIdx];
+      if (!slot || !slot.videoId) {
+        showToast('配信がセットされていません');
+        return;
+      }
+      if (!isSlotVisibleInLayout(slotIdx)) return;
+
+      const now = Date.now();
+      if (now - slot.lastReloadAt < SLOT_RELOAD_COOLDOWN_MS) return;
+      slot.lastReloadAt = now;
+
+      const cardEl = document.getElementById(`slot-${slotIdx}`);
+      const reloadBtn = cardEl ? cardEl.querySelector('.reload-btn') : null;
+      if (reloadBtn) {
+        reloadBtn.disabled = true;
+        setTimeout(() => { reloadBtn.disabled = false; }, SLOT_RELOAD_COOLDOWN_MS);
+      }
+
+      // プレイヤーだけを破棄して同じ動画IDで作り直す（ミュート・音量・ソロ状態は slot の値を引き継ぐ）
+      pendingVideoLoads.delete(slotIdx);
+      if (slot.player && typeof slot.player.destroy === 'function') {
+        try { slot.player.destroy(); } catch (e) {}
+      }
+      slot.player = null;
+      slot.playerReady = false;
+      const mountEl = document.getElementById(`player-mount-${slotIdx}`);
+      if (mountEl) mountEl.innerHTML = '';
+      mountOrLoadPlayer(slotIdx, slot.videoId);
+
+      // その枠のライブチャットも作り直す
+      if (RELOAD_CHAT_WITH_PLAYER) {
+        if (slotIdx < parallelChatVideoIds.length) parallelChatVideoIds[slotIdx] = null;
+        const chatFrame = sidebarChatFrames.get(slotIdx);
+        if (chatFrame) {
+          chatFrame.remove();
+          sidebarChatFrames.delete(slotIdx);
+        }
+        refreshChatViews();
+      }
+
+      showToast(`🔄 #${slotIdx + 1} を再読み込みしました`);
     }
 
     /* ===== 「推しスケ！」キャッシュ共有＆API連携 ===== */
@@ -2564,6 +2713,7 @@
 
         if (action === 'screenshot') captureSlotScreenshot(slotIdx);
         else if (action === 'open-watch') openSlotWatchPage(slotIdx);
+        else if (action === 'reload') reloadSlot(slotIdx);
         else if (action === 'solo') setSoloSlot(slotIdx);
         else if (action === 'mute') toggleSlotMute(slotIdx);
         else if (action === 'swap-main') swapMainSlot(slotIdx);
