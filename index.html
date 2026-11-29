@@ -245,7 +245,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       font-size: 0.78rem;
       color: var(--text-sub);
     }
@@ -266,6 +266,11 @@
       outline: 2px solid var(--upcoming-blue);
       outline-offset: 3px;
       border-radius: 2px;
+    }
+
+    .portal-footer .sep {
+      color: var(--border-subtle);
+      user-select: none;
     }
   </style>
 </head>
@@ -327,6 +332,8 @@
     </main>
 
     <footer class="portal-footer">
+      <a href="./terms.html">利用規約</a>
+      <span class="sep" aria-hidden="true">|</span>
       <a href="./privacy.html">プライバシーポリシー</a>
     </footer>
   </div>
