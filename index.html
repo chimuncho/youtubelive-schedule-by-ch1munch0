@@ -236,6 +236,37 @@
     .card-oshimado .card-footer {
       color: var(--upcoming-blue);
     }
+
+    .portal-footer {
+      margin-top: 4px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .portal-footer a {
+      color: var(--text-sub);
+      text-decoration: none;
+      transition: color 0.16s ease;
+    }
+
+    .portal-footer a:hover {
+      color: var(--upcoming-blue);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .portal-footer a:focus-visible {
+      outline: 2px solid var(--upcoming-blue);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
   </style>
 </head>
 <body>
@@ -294,6 +325,10 @@
         </div>
       </a>
     </main>
+
+    <footer class="portal-footer">
+      <a href="./privacy.html">プライバシーポリシー</a>
+    </footer>
   </div>
 
   <script>

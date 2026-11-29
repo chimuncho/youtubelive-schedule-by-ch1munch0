@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex">
+  <title>プライバシーポリシー｜推しスケ！＆推しマド！</title>
+  <style>
+    :root {
+      --bg-color: #131316;
+      --card-bg: #1e1e22;
+      --text-main: #f5f5f7;
+      --text-sub: #a1a1a6;
+      --upcoming-blue: #3ea6ff;
+      --border-subtle: #2c2c30;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { color-scheme: dark; }
+
+    body {
+      margin: 0;
+      padding: 32px 20px 64px;
+      background: var(--bg-color);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+      line-height: 1.85;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      line-height: 1.4;
+    }
+
+    .meta {
+      margin: 0 0 32px;
+      color: var(--text-sub);
+      font-size: 0.875rem;
+    }
+
+    h2 {
+      margin: 40px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 1.125rem;
+    }
+
+    p, ul { margin: 0 0 14px; }
+
+    ul { padding-left: 1.4em; }
+
+    li { margin-bottom: 6px; }
+
+    a {
+      color: var(--upcoming-blue);
+      text-underline-offset: 3px;
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--upcoming-blue);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    code {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--card-bg);
+      font-size: 0.9em;
+    }
+
+    .back {
+      display: inline-block;
+      margin-bottom: 24px;
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="./index.html">推しスケ！＆推しマド！のトップへ戻る</a>
+
+    <h1>プライバシーポリシー</h1>
+    <p class="meta">推しスケ！＆推しマド！　最終更新日：2026年11月30日</p>
+
+    <p>「推しスケ！」「推しマド！」（以下「本アプリ」）は、YouTube の配信スケジュールを確認し、複数の配信を並べて視聴するための、個人が運営する非公式の Web アプリです。YouTube および Google とは関係ありません。本ページでは、本アプリが Google のユーザーデータを含む情報をどのように取り扱うかを説明します。</p>
+
+    <h2>1. 本アプリの機能</h2>
+    <ul>
+      <li>運営者が選んだ YouTube チャンネルの「配信中」「配信予定」「メンバー限定枠」を一覧表示します（推しスケ！）。</li>
+      <li>最大6本の配信を並べて同時視聴し、ライブチャットを表示します（推しマド！）。</li>
+    </ul>
+
+    <h2>2. 取得・利用する情報</h2>
+    <p><strong>運営者のアカウントについて</strong></p>
+    <p>本アプリのバックエンドは、運営者自身の Google アカウントで動作する Google Apps Script です。運営者がこのスクリプトを承認する際に、次の目的で Google の機能へのアクセスを許可しています。</p>
+    <ul>
+      <li><strong>Google スプレッドシート</strong>：監視対象チャンネルの一覧、配信情報のキャッシュ、手動で登録した配信枠などを、運営者自身のスプレッドシートに保存・読み込みするために使用します。</li>
+      <li><strong>YouTube Data API v3</strong>：YouTube 上で一般に公開されている動画・チャンネルの情報（タイトル、サムネイル、配信の開始予定時刻、配信状態、チャンネルの登録者数やアイコンなど）を取得するために使用します。</li>
+      <li><strong>外部サービスへの接続</strong>：スクリプトが YouTube Data API に接続するために使用します。</li>
+    </ul>
+    <p>これらのアクセスで得た情報は、本アプリの表示に必要な範囲でのみ利用します。</p>
+
+    <p><strong>閲覧者の方について</strong></p>
+    <ul>
+      <li>本アプリの閲覧に、Google アカウントでのログインや承認は必要ありません。</li>
+      <li>閲覧者の氏名、メールアドレス、Google アカウントの情報などは、取得も保存もしません。</li>
+      <li>表示を速くするため、取得済みの配信データや画面の設定（レイアウトなど）を、お使いのブラウザの <code>localStorage</code> に保存します。これらはお使いの端末の中だけに保存され、運営者を含む第三者に送信されません。ブラウザの設定からいつでも削除できます。</li>
+      <li>アクセス解析ツールや広告は使用していません。</li>
+    </ul>
+
+    <h2>3. 第三者への提供</h2>
+    <p>取得した情報を、第三者に販売、提供、共有することはありません。また、広告の配信や、本アプリの表示以外の目的には利用しません。</p>
+
+    <h2>4. YouTube API サービスと埋め込みコンテンツ</h2>
+    <p>本アプリは YouTube API サービスを使用しています。本アプリをご利用の際は、<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube 利用規約</a>および <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google プライバシーポリシー</a>が適用されます。</p>
+    <p>推しマド！では、YouTube の埋め込みプレイヤーとライブチャットを表示します。これらは YouTube が提供するもので、表示時の Cookie などの取り扱いは、Google のプライバシーポリシーに従います。</p>
+
+    <h2>5. Google API サービスのユーザーデータに関するポリシーへの準拠</h2>
+    <p>本アプリによる、Google API から受け取った情報の使用および他のアプリへの転送は、<a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API サービスのユーザーデータに関するポリシー</a>（Limited Use の要件を含む）に準拠します。</p>
+
+    <h2>6. データの保管と削除</h2>
+    <ul>
+      <li>スプレッドシートのデータは、運営者の Google ドライブ内にのみ保存されます。</li>
+      <li>運営者は、<a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google アカウントの権限の管理ページ</a>から、いつでも本アプリへのアクセス権を取り消せます。</li>
+      <li>お使いのブラウザに保存された情報は、ブラウザのサイトデータの削除で消去できます。</li>
+    </ul>
+
+    <h2>7. ポリシーの変更</h2>
+    <p>本ポリシーの内容は、必要に応じて見直し、変更することがあります。変更した場合は、本ページに反映し、最終更新日を更新します。</p>
+
+    <h2>8. お問い合わせ</h2>
+    <p>本アプリの情報の取り扱いについてのお問い合わせは、次の連絡先までお願いします。</p>
+    <p>運営者（個人）　連絡先：<strong>【ここに連絡先メールアドレスを記入】</strong></p>
+  </main>
+</body>
+</html>
