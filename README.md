@@ -116,7 +116,7 @@ flowchart TD
 
 ### 6-2. Google Apps Script を設定する
 
-1. スプレッドシートの「拡張機能」→「Apps Script」を開き、バックエンドコード（`コード.txt`）を貼り付けて保存します。
+1. スプレッドシートの「拡張機能」→「Apps Script」を開き、バックエンドコード（`code.gs`）を貼り付けて保存します。
 2. 左メニューの「サービス（＋）」から **YouTube Data API v3** を追加します。
 3. 関数 `setupAdminToken` を実行し、実行ログに出力される**手動登録用の秘密トークン**を控えます（トークンは `ScriptProperties` のキー `ADMIN_SECRET_TOKEN` に保存されます。再発行したい場合は `rotateAdminToken` を実行します）。
 4. 必要に応じて `initTagMasterSheet` を実行し、既存タグから `タグマスタ` シートを初期生成します。
@@ -141,7 +141,7 @@ flowchart TD
 
 ### 6-5. ブックマークレットを登録する
 
-1. `ブックマークレット.txt` の `GAS_URL` を 6-3 の URL に、`TOKEN` を 6-2 で控えた秘密トークンに書き換えます。
+1. `oshisuke-bookmarklet.js` の `GAS_URL` を 6-3 の URL に、`TOKEN` を 6-2 で控えた秘密トークンに書き換えます。
 2. 書き換えた内容全体（`javascript:` から始まる1行）を、ブラウザのブックマークの URL 欄に貼り付けて登録します。
 
 ブックマークレットは外部ファイル（`config.js`）を読み込めないため、`GAS_URL` を変えたときは手動で更新が必要です。使い方は [USER_GUIDE.md](./docs/USER_GUIDE.md) を参照してください。
@@ -150,18 +150,19 @@ flowchart TD
 
 推しマド！の📷（原寸スクリーンショット）と👍（ミニウィンドウ）を使う場合のみ必要です。ストア公開ではなく、ローカルに読み込む形式なので、費用はかかりません。
 
-1. ローカルディスクに専用フォルダを作成します（仮想ドライブではなく、ローカルストレージ上を推奨します）。
-2. `manifest.json`・`background.js`・`content.js` の3ファイルをフォルダに置きます。
+1. このリポジトリの `extension` フォルダを、ローカルディスクに保存します。
+   - Git を使う場合：リポジトリをクローンし、その中の `extension` フォルダを使います。
+   - Git を使わない場合：GitHub のリポジトリのページで「Code」→「Download ZIP」を選んで、展開したフォルダの中の `extension` フォルダを使います。
+   - 保存先は、仮想ドライブや同期フォルダではなく、ローカルストレージ上を推奨します。
+2. `extension` フォルダの中に、`manifest.json`・`background.js`・`content.js` の3ファイルがあることを確認します。
 3. 自分の GitHub Pages の URL に合わせて、次の**4か所**を書き換えます。
-
    | ファイル | 書き換える箇所 |
    | :--- | :--- |
    | `manifest.json` | `content_scripts` の2つ目の `matches`（`https://<USER>.github.io/<REPO>/oshimado.html*`） |
    | `background.js` | 定数 `OSHIMADO_ORIGIN` と `OSHIMADO_PAGE_PREFIX` |
    | `content.js` | 定数 `OSHIMADO_ORIGIN` |
-
 4. Chrome で `chrome://extensions` を開き、右上の「デベロッパー モード」をオンにします。
-5. 「パッケージ化されていない拡張機能を読み込む」から、作成したフォルダを選択します。
+5. 「パッケージ化されていない拡張機能を読み込む」から、手順1で用意した `extension` フォルダを選択します。
 6. 推しマド！を開いているタブは、再読み込みしてください。
 
 要求する権限は `storage` のみです。拡張機能は、推しマド！のページ、YouTube の埋め込みプレイヤー（`youtube.com/embed/*`・`youtube-nocookie.com/embed/*`）、視聴ページ（`youtube.com/watch*`）でのみ動作します。
@@ -178,11 +179,14 @@ flowchart TD
 | :--- | :--- |
 | `index.html` | ポータル画面 |
 | `oshisuke.html` | 推しスケ！ |
+| `apple-touch-icon.png` | 推しスケ！ iOS用アイコン |
 | `oshimado.html` | 推しマド！ |
+| `oshimado_icon-192.png` / `oshimado_icon-512.png` | 推しマド！ PWA用アイコン |
+| `manifest.webmanifest` | 推しマド！ PWA用アイコン表示用マニフェスト |
 | `config.js` | 共通設定（`window.OSHISUKE_CONFIG`） |
-| `コード.txt` | Google Apps Script（バックエンド） |
-| `ブックマークレット.txt` | 手動登録用ブックマークレット |
-| `manifest.json` / `background.js` / `content.js` | Chrome 拡張機能 `oshimado-ss`（v1.3.3） |
+| `Code.gs` | Google Apps Script（バックエンド） |
+| `oshisuke-bookmarklet.js` | 手動登録用ブックマークレット |
+| `manifest.json` / `background.js` / `content.js` | Chrome 拡張機能 `extension`（v1.3.3） |
 | `README.md` / `USER_GUIDE.md` / `統合仕様台帳.md` | ドキュメント |
 
 ## 8. 注意事項
@@ -193,6 +197,6 @@ flowchart TD
 - **YouTube 側の画面変更の影響を受けることがあります**。拡張機能の待機画面補正やミニウィンドウのチャット折りたたみは、YouTube の画面構造に依存しています。
 - 個人開発のため、動作保証やサポートはありません。
 
-~~## 9. ライセンス~~
+## ~~9. ライセンス~~
 
 ~~リポジトリ直下の `LICENSE` ファイルを参照してください。~~
