@@ -43,6 +43,8 @@ flowchart TD
     end
 
     subgraph Google["Google"]
+        Owner["運営者の Google アカウント"]
+        GCP["Google Cloud プロジェクト（OAuth 同意画面 / API 有効化）"]
         GAS["Google Apps Script（定期取得 / JSON API / 手動登録 API）"]
         Cache["CacheService"]
         Sheets["スプレッドシート（5シート）"]
@@ -60,7 +62,9 @@ flowchart TD
 
     GAS <--> Sheets
     GAS <--> Cache
-    GAS -->|定期トリガー| YT_API
+    GAS -->|"定期トリガー（運営者の権限で実行）"| YT_API
+    Owner -->|"初回に承認（OAuth）"| GAS
+    GCP -.->|"スコープ・公開状態を管理"| GAS
 
     Portal -->|"?mode=summary"| GAS
     Web -->|"?mode=schedule / 全件"| GAS
@@ -79,7 +83,15 @@ flowchart TD
 | データベース | Google スプレッドシート（5シート） | 監視対象、配信キャッシュ、メン限手動枠、チャンネルディレクトリ、タグマスタ |
 | キャッシュ | ブラウザ `localStorage` ／ GAS `CacheService` | 初期描画の高速化と API 負荷の軽減（3層構成） |
 | 外部サービス | YouTube Data API v3 / IFrame Player API | 配信情報の取得、動画・チャットの埋め込み |
+| 認証・権限 | Google OAuth 2.0 / Google Cloud プロジェクト | Apps Script の承認（運営者のみ）、OAuth 同意画面の管理 |
 | 拡張機能 | Chrome 拡張機能（Manifest V3） | スクリーンショット、ミニウィンドウ制御、待機画面補正 |
+
+### 認証と権限の考え方
+
+- **閲覧者はログインが不要です**：Web アプリは「自分として実行・全員がアクセス」でデプロイするため、画面からの取得も、ブックマークレットからの登録も、運営者の権限で処理されます。閲覧者が Google の承認を求められることはありません。
+- **OAuth 承認が必要なのは運営者だけです**：Apps Script を初めて実行するときと、トリガーを動かすときに、運営者自身の Google アカウントで承認します（スプレッドシート、YouTube Data API、外部サービスへの接続）。
+- **Google Cloud プロジェクト**：Apps Script に紐付けたプロジェクトで、YouTube Data API を使えるようにし、OAuth 同意画面を管理します。個人用は、ユーザーの種類を「外部」、公開状態を「本番環境」（検証なし）にして運用します。「テスト」のままだと、承認が7日で切れて定期実行が止まります（[6-8](#6-8-oauth-同意画面を本番環境にする)）。
+- **承認するのは運営者本人だけという前提です**：検証なしの本番環境は、この前提で使えます。ほかの人にスクリプトを承認してもらう使い方（配布）は、想定していません。
 
 ### 設計の考え方
 
@@ -99,7 +111,7 @@ flowchart TD
 
 ## 5. 必要なもの
 
-- Google アカウント（スプレッドシート、Apps Script、YouTube Data API の利用）
+- Google アカウント（スプレッドシート、Apps Script、YouTube Data API、Google Cloud プロジェクトの利用）
 - GitHub アカウント（GitHub Pages での公開）
 - Chrome（拡張機能を使う場合は **Chrome 102 以上**。Edge など他の Chromium 系ブラウザは未検証です）
 
@@ -139,6 +151,8 @@ flowchart TD
 | `updateLiveCache` | 時間主導型・分ベース | 15分おき | 配信予定・ライブ状態の同期 |
 | `updateChannelDirectory` | 時間主導型・日付ベース | 1日1回 | ディレクトリの登録者数・アイコン・最新投稿日の更新 |
 
+> **メモ**：OAuth 同意画面が「テスト」状態のままだと、承認が7日で失効し、これらのトリガーが止まります。個人で使う場合は、[6-8](#6-8-oauth-同意画面を本番環境にする) の手順で本番環境にしてください。
+
 ### 6-5. ブックマークレットを登録する
 
 1. `oshisuke-bookmarklet.js` の `GAS_URL` を 6-3 の URL に、`TOKEN` を 6-2 で控えた秘密トークンに書き換えます。
@@ -173,6 +187,25 @@ flowchart TD
 - `oshisuke.html` に配信スケジュールが表示されること（初回は、`updateLiveCache` を一度手動実行してからにしてください）
 - 推しマド！で、📷・👍を押すと拡張機能が反応すること（導入した場合）
 
+### 6-8. OAuth 同意画面を本番環境にする
+
+Apps Script に紐付けた Google Cloud プロジェクトの「Google Auth Platform」で設定します。承認が7日で切れる問題を防ぐための手順です。先に、GitHub Pages に `index.html` と、`policy` フォルダ内の `privacy.html`・`terms.html` を公開しておいてください。
+
+1. 「ブランディング」ページで、次を入力して保存します。
+   | 項目 | 入力する内容 |
+   | :--- | :--- |
+   | アプリ名 | 任意（例：推しスケ！） |
+   | ユーザーサポートメール | 自分のメールアドレス |
+   | アプリのホームページ | `index.html` の公開 URL（アプリの説明と、プライバシーポリシーへのリンクが必要です） |
+   | アプリのプライバシーポリシーのリンク | `policy/privacy.html` の公開 URL |
+   | アプリの利用規約のリンク（任意） | `policy/terms.html` の公開 URL |
+   | 承認済みドメイン | 上の URL のドメイン（`<USER>.github.io`） |
+2. 「対象」ページで、ユーザーの種類が「外部」であることを確認し、「アプリを公開」を押して、公開状態を「本番環境」にします。
+3. Apps Script のエディタで `updateLiveCache` を手動実行し、承認し直します。警告画面が出たら、「詳細」→「（アプリ名）に移動（安全ではないページ）」を選びます。権限が残っていて承認画面が出ないときは、[Google アカウントの権限の管理ページ](https://myaccount.google.com/permissions)でこのアプリのアクセス権を削除してから、もう一度実行してください。
+4. 1〜2週間後に、トリガーが15分おきに動き続けていることを確認します。
+
+検証（審査）は不要です。ただし、検証なしで使えるのは、承認するのが運営者本人だけの場合です。ほかの人にスクリプトを承認してもらう場合は、検証と、ユーザー数の上限（100人）への対応が必要になります。
+
 ## 7. ファイル構成
 
 | ファイル | 役割 |
@@ -183,6 +216,8 @@ flowchart TD
 | `oshimado.html` | 推しマド！ |
 | `oshimado_icon-192.png` / `oshimado_icon-512.png` | 推しマド！ PWA用アイコン |
 | `manifest.webmanifest` | 推しマド！ PWA用アイコン表示用マニフェスト |
+| `policy/privacy.html` | プライバシーポリシー（Google の OAuth 同意画面にも登録） |
+| `policy/terms.html` | 利用規約 |
 | `config.js` | 共通設定（`window.OSHISUKE_CONFIG`） |
 | `Code.gs` | Google Apps Script（バックエンド） |
 | `oshisuke-bookmarklet.js` | 手動登録用ブックマークレット |
@@ -194,6 +229,7 @@ flowchart TD
 - **非公式のツールです**。YouTube および Google とは関係ありません。YouTube の利用規約と API の利用規約に従ってご利用ください。
 - **Web アプリの URL を知っている人は、スケジュール表示用のデータを取得できます**。非公開にしたい情報はスプレッドシートに入れないでください。
 - **秘密トークンは公開しないでください**。ブックマークレットに書き込んだトークンは、ブラウザの同期機能で他の端末にも渡ります。
+- **Google の承認画面で「未確認のアプリ」と警告が出ます**。本アプリは、Google の検証を受けていない個人用のアプリとして運用しています。Apps Script を初めて実行するときなどに警告が出たら、「詳細」を開き、「（アプリ名）に移動（安全ではないページ）」を選んで進めてください。承認するのは、ご自身の Google アカウントで動かす、ご自身のスクリプトだけです。作者が、あなたの Google アカウントやデータにアクセスすることはありません。
 - **YouTube 側の画面変更の影響を受けることがあります**。拡張機能の待機画面補正やミニウィンドウのチャット折りたたみは、YouTube の画面構造に依存しています。
 - 個人開発のため、動作保証やサポートはありません。
 
