@@ -154,12 +154,17 @@ flowchart TD
 
 > **メモ**：OAuth 同意画面が「テスト」状態のままだと、承認が7日で失効し、これらのトリガーが止まります。個人で使う場合は、[6-8](#6-8-oauth-同意画面を本番環境にする) の手順で本番環境にしてください。
 
-### 6-5. ブックマークレットを登録する
+### 6-5. ブックマークレットを作成して登録する
 
-1. `oshisuke-bookmarklet.js` の `GAS_URL` を 6-3 の URL に、`TOKEN` を 6-2 で控えた秘密トークンに書き換えます。
-2. 書き換えた内容全体（`javascript:` から始まる1行）を、ブラウザのブックマークの URL 欄に貼り付けて登録します。
+ブックマークレットは、開発用ソース（`bookmarklet/oshisuke-bookmarklet.src.js`）に自分の秘密トークンを埋め込み、1行にまとめて作成します。トークンは `bookmarklet/secret.json` に書きます。このファイルは `.gitignore` で Git の管理外にしているので、コミットされません。作成には、Windows（標準の PowerShell 5.1 以上）が必要です。
 
-ブックマークレットは外部ファイル（`config.js`）を読み込めないため、`GAS_URL` を変えたときは手動で更新が必要です。使い方は [USER_GUIDE.md](./docs/USER_GUIDE.md) を参照してください。
+1. `bookmarklet/oshisuke-bookmarklet.src.js` の `CFG.GAS_URL` を、6-3 の URL に書き換えます。
+2. `bookmarklet/run-build.bat` をダブルクリックして実行します。初回は、`bookmarklet/secret.json` のテンプレートが作られて終了します。
+3. `secret.json` の `TOKEN` を、6-2 で控えた秘密トークンに書き換えて保存します。
+4. もう一度 `run-build.bat` を実行します。トークンが埋め込まれた、`javascript:` から始まる1行のコードが、クリップボードにコピーされます。
+5. ブラウザのブックマークの URL 欄に、そのまま貼り付けて保存します。
+
+ブックマークレットは外部ファイル（`config.js`）を読み込めないため、`GAS_URL` やトークンを変えたときは、ソースまたは `secret.json` を書き換えて `run-build.bat` で作り直し、ブックマークを更新する必要があります。使い方は [USER_GUIDE.md](./docs/USER_GUIDE.md) を参照してください。
 
 ### 6-6. Chrome 拡張機能を導入する（任意）
 
@@ -222,7 +227,10 @@ Apps Script に紐付けた Google Cloud プロジェクトの「Google Auth Pla
 | `policy/terms.html` | 利用規約 |
 | `config.js` | 共通設定（`window.OSHISUKE_CONFIG`） |
 | `Code.gs` | Google Apps Script（バックエンド） |
-| `oshisuke-bookmarklet.js` | 手動登録用ブックマークレット |
+| `bookmarklet/oshisuke-bookmarklet.src.js` | 手動登録用ブックマークレットの開発用ソース（トークンの部分はプレースホルダー） |
+| `bookmarklet/build.ps1` / `bookmarklet/run-build.bat` | ソースにトークンを埋め込み、1行のブックマークレットにして、クリップボードへコピーするビルドスクリプト（`run-build.bat` から実行） |
+| `bookmarklet/secret.json` | 自分の秘密トークンを書く、ローカル専用のファイル（初回のビルドで自動生成。Git の管理外） |
+| `.gitignore` | Git の管理外にするファイルの指定（`bookmarklet/secret.json` など） |
 | `manifest.json` / `background.js` / `content.js` | Chrome 拡張機能 `extension`（v1.3.3） |
 | `README.md` / `USER_GUIDE.md` / `統合仕様台帳.md` | ドキュメント |
 
@@ -230,7 +238,7 @@ Apps Script に紐付けた Google Cloud プロジェクトの「Google Auth Pla
 
 - **非公式のツールです**。YouTube および Google とは関係ありません。YouTube の利用規約と API の利用規約に従ってご利用ください。
 - **Web アプリの URL を知っている人は、スケジュール表示用のデータを取得できます**。非公開にしたい情報はスプレッドシートに入れないでください。
-- **秘密トークンは公開しないでください**。ブックマークレットに書き込んだトークンは、ブラウザの同期機能で他の端末にも渡ります。
+- **秘密トークンは公開しないでください**。ブックマークレットに埋め込んだトークンは、ブラウザの同期機能で他の端末にも渡ります。トークンを書く `bookmarklet/secret.json` は、`.gitignore` で Git の管理外にしています。コミットしたり、他人に渡したりしないでください。誤って公開したときは、`rotateAdminToken` で再発行し、ブックマークレットを作り直してください。
 - **Google の承認画面で「未確認のアプリ」と警告が出ます**。本アプリは、Google の検証を受けていない個人用のアプリとして運用しています。Apps Script を初めて実行するときなどに警告が出たら、「詳細」を開き、「（アプリ名）に移動（安全ではないページ）」を選んで進めてください。承認するのは、ご自身の Google アカウントで動かす、ご自身のスクリプトだけです。作者が、あなたの Google アカウントやデータにアクセスすることはありません。
 - **YouTube 側の画面変更の影響を受けることがあります**。拡張機能の待機画面補正やミニウィンドウのチャット折りたたみは、YouTube の画面構造に依存しています。
 - 個人開発のため、動作保証やサポートはありません。
