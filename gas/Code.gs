@@ -1914,13 +1914,13 @@ function updateLiveCacheCore_(ss) {
             }
 
             if (status === 'upcoming') {
-              if (liveDetails && liveDetails.scheduledStartTime) {
-                const scheduledMs = new Date(liveDetails.scheduledStartTime).getTime();
-                if (nowMs - scheduledMs > expireLimitMs) {
-                  returnedFromApiIds.add(video.id);
-                  if (isManualMember) endedManualIds.add(video.id);
-                  return;
-                }
+              // 開始時刻が未設定の枠は scheduledStartTime が無く、startTimeMs には publishedAt が代用される。
+              // scheduledStartTime の有無で判定を分けず、startTimeMs 基準で期限切れ判定する
+              // （startTimeMs<=0 の異常値も除外）
+              if (startTimeMs <= 0 || nowMs - startTimeMs > expireLimitMs) {
+                returnedFromApiIds.add(video.id);
+                if (isManualMember) endedManualIds.add(video.id);
+                return;
               }
               if (startTimeMs - nowMs > maxFutureMs) {
                 returnedFromApiIds.add(video.id);
